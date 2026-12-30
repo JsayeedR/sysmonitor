@@ -16,6 +16,15 @@ def indicators(devices, active_cycle):
         generator = 'OFF'
     else:
         generator = 'OFF'
+    # Generator lamp follows the 'Generator (Test)' WiFi socket (192.168.30.93).
+    # UP -> ON, DOWN -> OFF. No record / unknown status keeps the outage-cycle value above,
+    # so a missing reading is never shown as OFF.
+    gen_dev = next((d for d in devices if d.get('ip') == '192.168.30.93'), None)
+    gen_raw = gen_dev.get('status') if gen_dev else None
+    if gen_raw == 'UP':
+        generator = 'ON'
+    elif gen_raw == 'DOWN':
+        generator = 'OFF'
     def device_state(record):
         if record is None: return 'UNKNOWN'
         raw = record.get('status')

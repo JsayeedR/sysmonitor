@@ -86,12 +86,12 @@
       {% if error %}
       <div class="error">⚠️ {{ error }}</div>
       {% endif %}
-      <form method="post">
+      <form method="post" autocomplete="on">
         {% csrf_token %}
-        <label>Username</label>
-        <input type="text" name="username" autofocus required>
-        <label>Password</label>
-        <input type="password" name="password" required>
+        <label for="login-username">Username</label>
+        <input id="login-username" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
         <button type="submit">Sign In</button>
       </form>
       <div style="text-align:center;margin-top:1rem;">

@@ -150,6 +150,10 @@ KUMA_PASSWORD = os.environ.get('KUMA_PASSWORD')
 
 
 # ─────────────────────────────────────────────────────────────────────────
+# Independent browser session cookies for the local master application.
+SESSION_COOKIE_NAME = 'sysmonitor_master_session'
+CSRF_COOKIE_NAME = 'sysmonitor_master_csrf'
+
 # Remote mirror (app.bsccl.com/sysmonitor)
 #
 # SYSMONITOR_ROLE=local  (default) → the normal master server. Nothing below
