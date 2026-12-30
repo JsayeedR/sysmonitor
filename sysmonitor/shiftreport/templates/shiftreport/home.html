@@ -1092,6 +1092,15 @@ document.addEventListener('DOMContentLoaded', function () {
         if(isAuto)pfe.value=found.pfe_status;
         pfe.dataset.lastAuto=found.pfe_status;
       }
+      const gen=form.querySelector('[name="generator_status_text"]');
+      if(gen && found.generator_status_text!==undefined){
+        const clean=v=>v.replace(/\r\n/g,'\n').trim();
+        const oldAuto=gen.dataset.lastAuto!==undefined ? gen.dataset.lastAuto : gen.defaultValue;
+        if(!clean(gen.value) || clean(gen.value)===clean(oldAuto)){
+          gen.value=found.generator_status_text;
+          gen.dataset.lastAuto=found.generator_status_text;
+        }
+      }
       if(!found.exists && found.carry_forward){
         const carried=found.carry_forward;
 

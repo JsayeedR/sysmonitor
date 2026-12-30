@@ -581,7 +581,9 @@ def shift_report_slot_check(request):
     from .reporting import _outage_summary_html, _previous_day_generator_summary_html
     snapshot = build_shift_snapshot(date_value, shift)
     previous = build_previous_day_summary(date_value) if shift == 'NIGHT' else {}
+    from .services import automatic_generator_status
     details.update({
+        'generator_status_text': automatic_generator_status(start, end),
         'outage_text': load_shedding_text(snapshot['outage']),
         'outage_html': _outage_summary_html(snapshot['outage']) if snapshot['outage'].get('rows') else '',
         'generator_html': _previous_day_generator_summary_html(previous, shift),
@@ -1021,6 +1023,14 @@ def _a91_refresh_unsent_operational_snapshot(report):
         from .services import automatic_pfe_status
         report.pfe_status = automatic_pfe_status(report.report_date, report.shift)
         update_fields.append('pfe_status')
+    # Same rule for Generator Status: a shift entry logged after the draft was
+    # saved must appear, but the engineer's own wording is kept.
+    from .services import automatic_generator_status, is_automatic_generator_status
+    if is_automatic_generator_status(report.generator_status_text):
+        report.generator_status_text = automatic_generator_status(
+            snapshot['start'], snapshot['end'],
+        )
+        update_fields.append('generator_status_text')
     report.save(update_fields=update_fields)
     return True
 

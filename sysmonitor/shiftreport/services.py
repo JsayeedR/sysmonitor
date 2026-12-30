@@ -508,6 +508,27 @@ def automatic_pfe_status(report_date, shift):
     return 'PFE Data Send to MNOC'
 
 
+NO_GENERATOR_STATUS = 'No generator mode information available.'
+
+
+def is_automatic_generator_status(text):
+    """
+    True when the text is still exactly what the system filled in (or empty),
+    so it is safe to regenerate. Anything the engineer edited returns False.
+    """
+    def clean(value):
+        return (value or '').replace('\r\n', '\n').strip()
+
+    current = clean(text)
+    if not current or current == NO_GENERATOR_STATUS:
+        return True
+
+    return any(
+        current == clean(_generator_status_for(entry))
+        for entry in GeneratorModeLog.objects.order_by('-switched_at', '-id')[:200]
+    )
+
+
 def automatic_generator_status(start, end):
     """
     Produce a useful starting text from the generator mode history.
@@ -520,8 +541,13 @@ def automatic_generator_status(start, end):
         .first()
     )
 
+    return _generator_status_for(latest)
+
+
+def _generator_status_for(latest):
+    """The automatic Generator Status text for one mode log entry."""
     if not latest:
-        return 'No generator mode information available.'
+        return NO_GENERATOR_STATUS
 
     generator = latest.generator or 'Generator'
 
